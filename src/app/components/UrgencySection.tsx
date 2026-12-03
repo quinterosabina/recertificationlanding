@@ -2,9 +2,10 @@ import { AlertTriangle, FileWarning, Calendar, DollarSign } from "lucide-react";
 import { useLanguage } from "../contexts/LanguageContext";
 import { motion } from "motion/react";
 import { useInView } from "../hooks/useInView";
+import { articlePaths } from "../seo/paths";
 
 export function UrgencySection() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { ref: sectionRef, inView } = useInView({ threshold: 0.1 });
 
   return (
@@ -111,6 +112,9 @@ export function UrgencySection() {
           <h3 className="text-2xl font-bold mb-3">{t.urgency.countdown.title}</h3>
           <p className="text-lg mb-4">{t.urgency.countdown.description}</p>
           <p className="text-red-100 font-semibold">{t.urgency.countdown.cta}</p>
+          <a href={articlePaths[language].notice} className="mt-4 inline-block font-semibold text-white underline underline-offset-4">
+            {t.urgency.countdown.guideLink}
+          </a>
         </motion.div>
 
       </div>

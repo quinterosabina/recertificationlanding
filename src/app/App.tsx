@@ -11,6 +11,7 @@ import { Phone, ArrowUp, Languages } from 'lucide-react';
 import { Button } from './components/ui/button';
 import logoImage from "@/assets/logo.png";
 import { LanguageProvider, useLanguage } from './contexts/LanguageContext';
+import { InspectionExplorer } from './inspection/InspectionExplorer';
 
 function AppContent() {
   const { language, setLanguage, t } = useLanguage();
@@ -99,6 +100,7 @@ function AppContent() {
       {/* Main Content */}
       <main>
         <HeroSection />
+        <InspectionExplorer />
         <ProcessSection />
         <UrgencySection />
         <ServicesSection />

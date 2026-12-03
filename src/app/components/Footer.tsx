@@ -2,9 +2,10 @@ import { Building2, Phone, Mail, MapPin } from "lucide-react";
 import { useLanguage } from "../contexts/LanguageContext";
 import { motion } from "motion/react";
 import { useInView } from "../hooks/useInView";
+import { blogPaths } from "../seo/paths";
 
 export function Footer() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const currentYear = new Date().getFullYear();
   const { ref: footerRef, inView } = useInView({ threshold: 0.08 });
 
@@ -70,6 +71,11 @@ export function Footer() {
                         <button onClick={() => scrollToSection("contact")} className="hover:text-white transition-colors">{s}</button>
                       </li>
                     ))}
+                    <li>
+                      <a href={blogPaths[language]} hrefLang={language} className="hover:text-white hover:underline transition-colors">
+                        {language === "es" ? "Blog de recertificación" : "Recertification blog"}
+                      </a>
+                    </li>
                   </ul>
                 </>
               )}

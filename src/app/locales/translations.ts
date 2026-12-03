@@ -18,12 +18,12 @@ export const translations = {
     urgency: {
       badge: "LEGAL ALERT",
       title: "Did You Receive a Building Recertification Notice from the City?",
-      description: "We provide licensed 30-Year and 40-Year Building Recertification inspections across South Florida. If you've received a notice, timely action is critical. We guide you through the entire process—from inspection to final report—ensuring fast compliance while helping you avoid delays, fines, violations, city hearings, and legal issues.",
-      descriptionBold: "daily fines, tenant evictions, and legal liability",
+      description: "USDC Consulting provides structural and electrical inspections for building recertification in Miami-Dade and Broward. If you received a notice, check the building department, case number and",
+      descriptionBold: "deadline on your notice",
       laws: {
         title: "Miami-Dade County Code Section 8-11(f) & Florida Building Code Section 110.15 (Broward County)",
         description: "<strong>Inspection Timeline:</strong>",
-        item1: "Required at 25 years of age, and every 10 years thereafter.",
+        item1: "The starting age and inspection schedule depend on the jurisdiction, building type and previous inspections. Confirm the schedule for your property with the issuing building department.",
         item2: "<strong>Inspection Scope Includes:</strong>",
         item3: "Structural systems, electrical systems, waterproofing, illumination, guardrails, and thermographic evaluation (as applicable).",
         item4: "<strong>Our Services:</strong>",
@@ -44,12 +44,12 @@ export const translations = {
       },
       countdown: {
         title: "THE CLOCK IS TICKING",
-        description: "You received the notice. And with it… the pressure begins. You typically have 90 days to comply. Failing to act can turn into constant stress, significant financial pressure with fines up to $10,000, legal pressure with city hearings, risk of losing your insurance, and a chain of complications that only continue to grow. Right now, time is working against you. Every day increases the pressure, risk, and cost. Act now. Avoid penalties and unnecessary headaches. We handle everything for you",
-        cta: "Don't wait until the last moment. Start the inspection process as soon as possible to avoid penalties or complications with the city."
+        description: "Use the deadline on the notice to schedule the visit and plan your submission. If the deadline is near or has passed, ask the issuing department about your options.",
+        cta: "Start by gathering the notice, building address and any reports from earlier inspections.",
+        guideLink: "What to do after a recertification notice"
       }
     },
     services: {
-      badge: "COMPREHENSIVE SERVICES",
       title: "Complete Building Recertification Solutions",
       description: "From initial inspection to final submittal to the municipality, we handle every step of the process.",
       sirs: {
@@ -154,11 +154,9 @@ export const translations = {
       badgeDescription: "Our licensed engineers and certified inspectors help building managers comply with city regulations, offering expert support throughout the entire process."
     },
     portfolio: {
-      badge: "LATEST PROJECT",
       title: "Recently Approved Building Recertifications"
     },
     process: {
-      badge: "SIMPLE PROCESS",
       title: "Fast-Track Building Recertification",
       description: "From consultation to final report — fast, and designed to avoid delays, penalties, and violations.",
       speedBadge: "THE FASTEST IN THE INDUSTRY",
@@ -274,12 +272,12 @@ export const translations = {
     urgency: {
       badge: "ALERTA LEGAL",
       title: "¿Recibiste un aviso de recertificación de la ciudad para tu propiedad?",
-      description: "Proporcionamos inspecciones de recertificación de edificios de 30 y 40 años licenciadas en todo el sur de Florida. Si ha recibido un aviso, la acción oportuna es crítica. Le guiaremos a través de todo el proceso, desde la inspección hasta el informe final, garantizando un cumplimiento rápido mientras le ayudamos a evitar retrasos, multas, violaciones, audiencias municipales y problemas legales.",
-      descriptionBold: "multas diarias, desalojo de residentes y responsabilidad legal",
+      description: "USDC Consulting realiza inspecciones estructurales y eléctricas para la recertificación de edificios en Miami-Dade y Broward. Si recibió una carta, revise qué departamento la emitió, el número de expediente y",
+      descriptionBold: "la fecha límite indicada en el aviso",
       laws: {
         title: "Código del Condado de Miami-Dade Sección 8-11(f) y Código de Construcción de Florida Sección 110.15 (Condado de Broward)",
         description: "<strong>Cronograma de Inspección:</strong>",
-        item1: "Requerido a los 25 años de edad, y cada 10 años a partir de entonces.",
+        item1: "La edad de inicio y el ciclo de inspección dependen de la jurisdicción, el tipo de edificio y su historial. Confirme el calendario de su inmueble con el departamento que emitió el aviso.",
         item2: "<strong>Alcance de la Inspección Incluye:</strong>",
         item3: "Sistemas estructurales, sistemas eléctricos, impermeabilización, iluminación, barandillas y evaluación termográfica (según corresponda).",
         item4: "<strong>Nuestros Servicios:</strong>",
@@ -300,12 +298,12 @@ export const translations = {
       },
       countdown: {
         title: "EL RELOJ ESTÁ CORRIENDO",
-        description: "Recibiste el aviso. Y con él... comienza la presión. Típicamente tienes 90 días para cumplir. No actuar puede convertirse en estrés constante, presión financiera significativa con multas de hasta $10,000, presión legal con audiencias municipales, riesgo de perder tu seguro y una cadena de complicaciones que solo continúan creciendo. Ahora mismo, el tiempo está en tu contra. Cada día aumenta la presión, el riesgo y el costo. Actúa ahora. Evita multas y dolores de cabeza innecesarios. Nosotros manejamos todo por ti",
-        cta: "No espere hasta el último momento. Inicie el proceso de inspección lo antes posible para evitar sanciones o complicaciones con la ciudad."
+        description: "Use la fecha límite del aviso para programar la visita y la presentación de los informes. Si se acerca el plazo o ya venció, consulte sus opciones con el departamento que emitió el aviso.",
+        cta: "Empiece por reunir el aviso, la dirección del edificio y los informes de inspecciones anteriores.",
+        guideLink: "Qué hacer tras recibir un aviso de recertificación"
       }
     },
     services: {
-      badge: "SERVICIOS INTEGRALES",
       title: "Soluciones Completas de Recertificación de Edificios",
       description: "Desde la inspección inicial hasta la presentación final a la municipalidad, manejamos cada paso del proceso.",
       sirs: {
@@ -410,11 +408,9 @@ export const translations = {
       badgeDescription: "Nuestros ingenieros licenciados e inspectores certificados ayudan a los administradores de edificios a cumplir con las regulaciones de la ciudad, ofreciendo apoyo experto durante todo el proceso."
     },
     portfolio: {
-      badge: "ÚLTIMOS PROYECTOS",
       title: "Recertificaciones de edificios aprobadas recientemente"
     },
     process: {
-      badge: "PROCESO SIMPLE",
       title: "Recertificación de Edificios Acelerada",
       description: "Desde la consulta hasta el informe final — rápido, y diseñado para evitar retrasos, multas y violaciones.",
       speedBadge: "EL MÁS RÁPIDO DEL INDUSTRIA",
