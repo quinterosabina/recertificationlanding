@@ -8,6 +8,7 @@ export function Workspace({ api }: { api: PrivateRequest }) {
   const [projects, setProjects] = useState<Project[]>([]);
   const [jurisdictions, setJurisdictions] = useState<Jurisdiction[]>([]);
   const [county, setCounty] = useState("");
+  const [jurisdictionChoice, setJurisdictionChoice] = useState("");
   const [manager, setManager] = useState(false);
   const [manage, setManage] = useState(false);
   const [catalog, setCatalog] = useState<RoofOption[]>([]);
@@ -68,16 +69,20 @@ export function Workspace({ api }: { api: PrivateRequest }) {
     const form = new FormData(event.currentTarget);
     const name = String(form.get("name") ?? "").trim();
     const address = String(form.get("address") ?? "").trim();
-    const jurisdictionId = String(form.get("jurisdictionId") || "");
-    if (!jurisdictionId) { setCreateError("Selecciona el condado y la jurisdicción del edificio."); return; }
+    if (!county || !jurisdictionChoice) { setCreateError("Selecciona el condado y la jurisdicción del edificio."); return; }
+    const customJurisdiction = String(form.get("customJurisdiction") ?? "").trim();
+    if (jurisdictionChoice === "other" && !customJurisdiction) { setCreateError("Escribe el nombre de la jurisdicción."); return; }
+    const location = jurisdictionChoice === "other" ? { customJurisdiction } : { jurisdictionId: jurisdictionChoice };
     const folio = String(form.get("folio") ?? "").trim();
     if (!name || !address) { setCreateError("Escribe el nombre y la dirección del proyecto."); return; }
     setCreating(true);
     setCreateError("");
     try {
-      const response = await api("/portal/projects", { method: "POST", body: JSON.stringify({ name, address, folio, jurisdictionId }) });
+      const response = await api("/portal/projects", { method: "POST", body: JSON.stringify({ name, address, folio, county, ...location }) });
       const { data }: Collection<Project> = await response.json();
       setProjects(previous => [data, ...previous]);
+      setCounty("");
+      setJurisdictionChoice("");
       openProject(data.documentId);
     } catch (cause) {
       setCreateError(errorMessage(cause));
@@ -111,11 +116,13 @@ export function Workspace({ api }: { api: PrivateRequest }) {
           <form onSubmit={createProject}><fieldset disabled={creating}>
             <label>Nombre del proyecto<input name="name" required maxLength={150} /></label>
             <label>Dirección del edificio<input name="address" required maxLength={240} /></label>
-            <label>Condado<select aria-label="Condado" name="county" required value={county} onChange={event => setCounty(event.target.value)}>
+            <label>Condado<select aria-label="Condado" name="county" required value={county} onChange={event => { setCounty(event.target.value); setJurisdictionChoice(""); }}>
               <option value="">Selecciona el condado</option>{counties.map(c => <option key={c}>{c}</option>)}</select></label>
-            <label>Jurisdicción<select aria-label="Jurisdicción" name="jurisdictionId" key={county} required disabled={!county} defaultValue="">
-              <option value="">Selecciona la jurisdicción</option>{jurisdictions.filter(j => j.county === county && j.active && j.templateName).map(j => <option value={j.documentId} key={j.documentId}>{j.name}</option>)}</select></label>
-            {county && !jurisdictions.some(j => j.county === county && j.active && j.templateName) && <small>El condado aún no tiene jurisdicciones con plantilla activa.</small>}
+            <label>Jurisdicción<select aria-label="Jurisdicción" name="jurisdictionId" required disabled={!county} value={jurisdictionChoice} onChange={event => setJurisdictionChoice(event.target.value)}>
+              <option value="">Selecciona la jurisdicción</option>{jurisdictions.filter(j => j.county === county && j.active && j.templateName).map(j => <option value={j.documentId} key={j.documentId}>{j.name}</option>)}
+              {county && <option value="other">Otra jurisdicción…</option>}</select></label>
+            {jurisdictionChoice === "other" && <><label>Nombre de la jurisdicción<input name="customJurisdiction" required maxLength={120} aria-describedby="custom-letterhead" /></label>
+              <small id="custom-letterhead">Si hay una plantilla para ese nombre, se usará su membrete. Si aún no la hay, el borrador llevará el nombre escrito como encabezado provisional.</small></>}
             <label>Folio de la propiedad (opcional)<input name="folio" maxLength={50} /></label>
             <button className="primary" type="submit"><Plus />{creating ? "Creando…" : "Crear proyecto"}</button>
           </fieldset></form>

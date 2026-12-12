@@ -3,12 +3,6 @@ import { useLanguage } from "../contexts/LanguageContext";
 import { motion } from "motion/react";
 import { useInView } from "../hooks/useInView";
 
-const fadeUp = (delay = 0) => ({
-  initial: { opacity: 0, y: 36 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] },
-});
-
 export function ProcessSection() {
   const { t } = useLanguage();
   const { ref: sectionRef, inView } = useInView({ threshold: 0.1 });

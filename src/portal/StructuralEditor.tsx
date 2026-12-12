@@ -12,6 +12,11 @@ type Props = { project: Project; api: PrivateRequest; catalog: RoofOption[]; onB
 
 const optionsEs: Record<string, string> = {
   Yes: "Sí", No: "No", Good: "Bueno", Fair: "Regular", Poor: "Malo", Significant: "Significativo",
+  "Not significant": "Sin importancia significativa", "None visible": "Ninguna visible",
+  "Minor – patching will suffice": "Menor, basta con reparar localmente",
+  "Significant – patching will suffice": "Significativa, basta con reparar localmente",
+  "Significant – structural repairs required": "Significativa, requiere reparación estructural",
+  "Location and description of members affected": "Ubicación y descripción de los elementos afectados",
   All: "Toda la inspección", Portion: "Una parte", Engineer: "Ingeniería", Architect: "Arquitectura",
   "Initial inspection report": "Informe de inspección inicial", "Amended report after repairs": "Informe enmendado tras las reparaciones",
   "Substantial structural deterioration observed": "Deterioro estructural sustancial", "Dangerous condition observed": "Condición peligrosa",
@@ -22,7 +27,7 @@ function Control({ field, value, update }: { field: Field; value?: string | bool
   if (field.type === "check") return <label className="struct-check"><input type="checkbox" checked={value === true} onChange={e => update(e.target.checked)} /><span>{field.label}</span></label>;
   const text = typeof value === "string" ? value : "";
   return <label className={'struct-control' + (field.multiline ? ' wide' : '')}><span>{field.label}</span>
-    {field.options ? <select value={text} onChange={e => update(e.target.value)}><option value="">Sin seleccionar</option>{field.options.map(option => <option value={option} key={option}>{optionsEs[option] || option}</option>)}</select>
+    {field.options ? <select aria-label={field.label} value={text} onChange={e => update(e.target.value)}><option value="">Sin seleccionar</option>{field.options.map(option => <option value={option} key={option}>{optionsEs[option] || option}</option>)}</select>
     : field.multiline ? <textarea rows={3} maxLength={field.limit} value={text} onChange={e => update(e.target.value)} />
     : <input type="text" readOnly={field.readOnly} maxLength={field.limit} value={text} onChange={e => update(e.target.value)} />}
   </label>;
@@ -37,6 +42,7 @@ export function StructuralEditor(props: Props) {
 
 function FormPages({ project, api, onBack, onSave, onDirtyChange, pageNumber, setPageNumber, openRoof }: Props & { pageNumber: number; setPageNumber: (n: number) => void; openRoof: () => void }) {
   const [pages, setPages] = useState<Page[]>([]);
+  const [provisionalLetterhead, setProvisionalLetterhead] = useState(false);
   const [saved, setSaved] = useState<Answers>({});
   const [changes, setChanges] = useState<Answers>({});
   const [photos, setPhotos] = useState<EvidencePhoto[]>([]);
@@ -59,7 +65,7 @@ function FormPages({ project, api, onBack, onSave, onDirtyChange, pageNumber, se
     let active = true;
     setError("");
     api(path).then(r => r.json()).then(({ data }) => {
-      if (active) { setPages(data.pages); setSaved(data.answers); onSave(data.project); }
+      if (active) { setPages(data.pages); setProvisionalLetterhead(data.provisionalLetterhead); setSaved(data.answers); onSave(data.project); }
     }).catch(e => { if (active) setError(errorMessage(e)); });
     return () => { active = false; };
   }, [api, path, onSave, loadRetry]);
@@ -140,6 +146,7 @@ function FormPages({ project, api, onBack, onSave, onDirtyChange, pageNumber, se
         <button className="primary" disabled={busy || !dirty} onClick={save}><Save />{busy ? "Procesando…" : "Guardar cambios"}</button></div></header>
     {error && <p role="alert" className="error">{error} {!pages.length && <button className="text-action" onClick={() => setLoadRetry(n => n + 1)}>Reintentar</button>}</p>}
     {notice && <p role="status" className="notice">{notice}</p>}
+    {provisionalLetterhead && <p className="struct-footnote">Este borrador lleva «{project.jurisdiction}» como encabezado provisional.</p>}
     {!page ? !error && <p role="status">Cargando formulario…</p> : <div className="struct-layout">
       <aside className="struct-index"><div className="struct-index-head"><BookOpen /><strong>Formulario estructural</strong><small>{project.jurisdiction} · {pages.length} páginas</small></div>
         <nav aria-label="Páginas del formulario">{pages.map(p => <button key={p.page} disabled={busy} onClick={() => go(p.page)} aria-current={p.page === pageNumber ? 'page' : undefined}>

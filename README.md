@@ -4,16 +4,16 @@ A modern, responsive landing page for USDC CONSULTING - Building Recertification
 
 ## Portal del equipo
 
-El enlace de empleados del pie de página abre `/portal`. Es una entrada de Vite con HTML propio. La landing y su sitemap siguen generándose con `npm run build`. Vercel publica ambas entradas desde `dist` con `cleanUrls`.
+El enlace de empleados del pie de página abre `/portal`. Inspectores y administradores usan el mismo formulario de acceso. La sesión determina las herramientas que verá cada persona. Los enlaces antiguos a `/admin` redirigen al portal. Vercel sirve la web pública y el portal desde `dist` con `cleanUrls`.
 
 Para conectarlo:
 
 1. Copia `.env.example` a `.env.local` y define `VITE_STRAPI_URL` con el origen del proyecto Strapi del portal (por ejemplo, `http://localhost:1337`). Esta variable es pública y solo contiene una URL.
 2. Autoriza el origen de la landing en CORS de Strapi. Configura en Strapi el proveedor de correo y la URL de recuperación con la dirección completa del portal, por ejemplo `http://localhost:5173/portal` en desarrollo. El enlace del correo añade `?code=...`.
 3. Crea la primera cuenta administrativa en el proyecto Strapi con `npm run portal:admin -- correo@empresa.com`. Desde «Administración → Equipo y catálogo» en el portal puedes dar acceso a los inspectores. El portal ofrece acceso, recuperación de contraseña y cierre de sesión. Guarda el JWT en la sesión de la pestaña.
-4. Ejecuta `npm run dev` y abre `/portal`. Para compilar hacia otro backend, configura su `VITE_STRAPI_URL` antes de ejecutar `npm run build`.
+4. Ejecuta `npm run dev` y abre `/portal`. Para publicar, configura `VITE_STRAPI_URL` en el entorno **Production** de Vercel con el origen HTTPS de Render. La compilación de producción comprueba esa URL. Las pruebas locales se ejecutan con `npm ci`, `npm run typecheck` y `npm run build`.
 
-En «Administración → Jurisdicciones» se configuran el condado, el destinatario y el PDF estructural de cada jurisdicción. Al crear un proyecto, el inspector elige su condado y jurisdicción. El expediente conserva el membrete y los campos de esa versión. Admite observaciones por campo, selección de condiciones, evidencia con leyendas y exportación del borrador completo. Los inspectores ven sus expedientes y la administración puede revisar los del equipo desde la misma entrada.
+En «Administración → Jurisdicciones» se configuran el condado, el destinatario y el PDF estructural de cada jurisdicción. Al crear un proyecto, el inspector elige su condado y la jurisdicción correspondiente al PDF de Hialeah, Miami-Dade County o Broward County. «Otra jurisdicción» permite escribir un nombre y genera un encabezado provisional cuando todavía no existe una plantilla para él. El expediente conserva el membrete y los campos de esa versión. Admite observaciones por campo, selección de condiciones, evidencia con leyendas y exportación del borrador completo. Los inspectores ven sus expedientes y la administración puede revisar los del equipo desde la misma entrada.
 
 ## 🏢 About
 

@@ -1,27 +1,38 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv, type PreviewServer, type ViteDevServer } from 'vite'
 import path from 'path'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 
-export default defineConfig({
-  plugins: [
-    // The React and Tailwind plugins are both required for Make, even if
-    // Tailwind is not being actively used – do not remove them
-    react(),
-    tailwindcss(),
-  ],
-  build: {
-    rollupOptions: {
-      input: { landing: 'index.html', portal: 'portal.html' },
-    },
-  },
-  resolve: {
-    alias: {
-      // Alias @ to the src directory
-      '@': path.resolve(__dirname, './src'),
-    },
-  },
+function portalRedirects(server: ViteDevServer | PreviewServer) {
+  server.middlewares.use((req, res, next) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return next()
+    const url = new URL(req.url || '/', 'http://localhost')
+    if (!/^\/admin(?:\/|$)/i.test(url.pathname) && !['/portal.html', '/portal/'].includes(url.pathname)) return next()
+    res.writeHead(308, { Location: '/portal' + url.search })
+    res.end()
+  })
+}
 
-  // File types to support raw imports. Never add .css, .tsx, or .ts files to this.
-  assetsInclude: ['**/*.svg', '**/*.csv'],
+export default defineConfig(({ command, mode }) => {
+  if (command === 'build' && process.env.VERCEL_ENV === 'production') {
+    const origin = loadEnv(mode, process.cwd(), 'VITE_').VITE_STRAPI_URL?.trim()
+    const url = origin && URL.canParse(origin) ? new URL(origin) : null
+    if (!url || url.protocol !== 'https:' || url.pathname !== '/' || url.search || url.hash || url.username || url.password ||
+        /^(?:localhost\.?|127\.|0\.0\.0\.0$|\[::1\]$)/i.test(url.hostname)) {
+      throw new Error('Configura VITE_STRAPI_URL en Vercel con el origen HTTPS de Strapi, sin /api.')
+    }
+  }
+
+  return {
+    plugins: [
+      react(),
+      tailwindcss(),
+      { name: 'portal-redirects', configureServer: portalRedirects, configurePreviewServer: portalRedirects },
+    ],
+    build: {
+      rollupOptions: { input: { landing: 'index.html', portal: 'portal.html' } },
+    },
+    resolve: { alias: { '@': path.resolve(__dirname, './src') } },
+    assetsInclude: ['**/*.svg', '**/*.csv'],
+  }
 })

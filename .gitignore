@@ -6,6 +6,8 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
+docs_whatsapp
+Muestra-informes-estructurales-por-jurisdiccion.pdf
 
 # Runtime data
 pids
@@ -71,10 +73,9 @@ web_modules/
 
 # dotenv environment variable files
 .env
-.env.development.local
-.env.test.local
-.env.production.local
-.env.local
+.env.*
+!.env.example
+.vercel/
 
 # parcel-bundler cache (https://parceljs.org/)
 .cache
