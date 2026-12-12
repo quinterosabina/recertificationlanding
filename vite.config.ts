@@ -10,6 +10,11 @@ export default defineConfig({
     react(),
     tailwindcss(),
   ],
+  build: {
+    rollupOptions: {
+      input: { landing: 'index.html', portal: 'portal.html' },
+    },
+  },
   resolve: {
     alias: {
       // Alias @ to the src directory

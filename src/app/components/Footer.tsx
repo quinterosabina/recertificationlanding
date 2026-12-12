@@ -124,7 +124,10 @@ export function Footer() {
           </div>
           <div className="flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-gray-400">
             <div>© {currentYear} {t.footer.copyright}</div>
-            <div className="flex gap-6">
+            <div className="flex flex-wrap justify-center gap-x-6 gap-y-2">
+              <a href="/portal" hrefLang="es" className="hover:text-white hover:underline">
+                {language === "es" ? "Acceso del equipo" : "Employee login"}
+              </a>
               {[t.footer.privacy, t.footer.terms, t.footer.licenses].map((link, i) => (
                 <button key={i} onClick={() => scrollToSection("contact")} className="hover:text-white transition-colors">{link}</button>
               ))}
