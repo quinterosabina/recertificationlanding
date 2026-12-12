@@ -56,7 +56,7 @@ export function AuthForm({ code, initialMessage, onLogin }: {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy) return;
+    if (busy || !hasApi) return;
     const values = new FormData(event.currentTarget);
     const email = String(values.get("email") ?? "").trim();
     const password = String(values.get("password") ?? "");
@@ -96,9 +96,9 @@ export function AuthForm({ code, initialMessage, onLogin }: {
       </a>
       <section className="access-form" aria-labelledby="auth-title">
         <h1 id="auth-title" tabIndex={-1} ref={heading}>{copy[mode].title}</h1>
-        <p className="access-description">{copy[mode].description}</p>
-        {(!hasApi || error) && <p role="alert" className="access-feedback is-error">
-          <CircleAlert aria-hidden="true" />{error || "El administrador debe configurar la conexión con el servidor del portal."}
+        <p className="access-description">{hasApi ? copy[mode].description : "El acceso del equipo está pendiente de activación. Podrás iniciar sesión aquí cuando esté disponible."}</p>
+        {error && <p role="alert" className="access-feedback is-error">
+          <CircleAlert aria-hidden="true" />{error}
         </p>}
         {notice && <p role="status" className="access-feedback"><CheckCircle2 aria-hidden="true" />{notice}</p>}
         <form key={mode} onSubmit={submit}>

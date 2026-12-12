@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { LogOut } from "lucide-react";
 import { createRoot } from "react-dom/client";
-import { ApiError, request, type PrivateRequest } from "./api";
+import { ApiError, hasApi, request, type PrivateRequest } from "./api";
 import { AuthForm } from "./AuthForm";
 import { Workspace } from "./Workspace";
 import "./portal.css";
@@ -42,7 +42,7 @@ function Portal() {
     setNotice("");
   }
 
-  if (!token) {
+  if (!token || !hasApi) {
     return (
       <AuthForm
         code={new URLSearchParams(window.location.search).get("code")}
