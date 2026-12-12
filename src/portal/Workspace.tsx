@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Building2, Camera, ChevronRight, FolderOpen, FolderPlus, MapPin, Plus, Search } from "lucide-react";
-import { errorMessage, type Collection, type PrivateRequest, type Project, type RoofOption } from "./api";
+import { counties, errorMessage, type Jurisdiction, type Collection, type PrivateRequest, type Project, type RoofOption } from "./api";
 import { StructuralEditor } from "./StructuralEditor";
 import { Management } from "./Management";
 
 export function Workspace({ api }: { api: PrivateRequest }) {
   const [projects, setProjects] = useState<Project[]>([]);
+  const [jurisdictions, setJurisdictions] = useState<Jurisdiction[]>([]);
+  const [county, setCounty] = useState("");
   const [manager, setManager] = useState(false);
   const [manage, setManage] = useState(false);
   const [catalog, setCatalog] = useState<RoofOption[]>([]);
@@ -48,9 +50,11 @@ export function Workspace({ api }: { api: PrivateRequest }) {
       api("/portal/projects").then(r => r.json() as Promise<Collection<Project[]>>),
       api("/portal/session").then(r => r.json()),
       api("/portal/catalog").then(r => r.json() as Promise<Collection<RoofOption[]>>),
-    ]).then(([records, session, options]) => {
+      api("/portal/jurisdictions").then(r => r.json() as Promise<Collection<Jurisdiction[]>>),
+    ]).then(([records, session, options, places]) => {
       if (!current) return;
       setManager(session.data.manager);
+      setJurisdictions(places.data);
       setProjects(records.data);
       setCatalog(options.data);
     }).catch(cause => { if (current) setLoadError(errorMessage(cause)); })
@@ -64,12 +68,14 @@ export function Workspace({ api }: { api: PrivateRequest }) {
     const form = new FormData(event.currentTarget);
     const name = String(form.get("name") ?? "").trim();
     const address = String(form.get("address") ?? "").trim();
+    const jurisdictionId = String(form.get("jurisdictionId") || "");
+    if (!jurisdictionId) { setCreateError("Selecciona el condado y la jurisdicción del edificio."); return; }
     const folio = String(form.get("folio") ?? "").trim();
     if (!name || !address) { setCreateError("Escribe el nombre y la dirección del proyecto."); return; }
     setCreating(true);
     setCreateError("");
     try {
-      const response = await api("/portal/projects", { method: "POST", body: JSON.stringify({ name, address, folio }) });
+      const response = await api("/portal/projects", { method: "POST", body: JSON.stringify({ name, address, folio, jurisdictionId }) });
       const { data }: Collection<Project> = await response.json();
       setProjects(previous => [data, ...previous]);
       openProject(data.documentId);
@@ -84,19 +90,19 @@ export function Workspace({ api }: { api: PrivateRequest }) {
   if (loadError) return <section className="panel"><p role="alert" className="error">{loadError}</p><button className="secondary" onClick={() => setRetry(n => n + 1)}>Reintentar</button></section>;
   if (project) return <StructuralEditor key={project.documentId} project={project} catalog={catalog} api={api}
     onBack={() => openProject(null)} onDirtyChange={trackEdits} onSave={updateProject} />;
-  if (manager && manage) return <Management api={api} catalog={catalog} onCatalog={setCatalog} onBack={() => setManage(false)} />;
-  const visible = projects.filter(item => [item.name, item.address, item.folio].some(text => text?.toLowerCase().includes(query.toLowerCase().trim())));
+  if (manager && manage) return <Management api={api} catalog={catalog} onCatalog={setCatalog} jurisdictions={jurisdictions} onJurisdictions={setJurisdictions} onBack={() => setManage(false)} />;
+  const visible = projects.filter(item => [item.name, item.address, item.folio, item.jurisdiction, item.county].some(text => text?.toLowerCase().includes(query.toLowerCase().trim())));
   return (
     <>
       <div className="desk-breadcrumb"><FolderOpen /> Proyectos</div>
-      <header className="project-heading"><div><h1>Proyectos estructurales</h1><p><MapPin /> Hialeah, Miami-Dade</p></div>{manager && <button className="secondary" onClick={() => setManage(true)}>Administrar equipo y catálogo</button>}</header>
+      <header className="project-heading"><div><h1>Proyectos estructurales</h1><p><MapPin /> Miami-Dade y Broward</p></div>{manager && <button className="secondary" onClick={() => setManage(true)}>Administración</button>}</header>
       <div className="project-grid">
         <section className="desk-card list-card" aria-labelledby="project-list">
           <div className="desk-card-heading"><div><h2 id="project-list">{manager ? "Proyectos del equipo" : "Mis proyectos"}</h2></div><span className="number-count">{projects.length}</span></div>
           <label className="project-search"><Search /><input aria-label="Buscar proyectos" placeholder="Buscar por nombre, dirección o folio" value={query} onChange={e => setQuery(e.target.value)} /></label>
           {visible.length ? <ul className="record-list">{visible.map(item =>
             <li key={item.documentId}><button disabled={creating} onClick={() => openProject(item.documentId)}>
-              <span className="record-icon"><Building2 /></span><span className="record-text"><strong>{item.name}</strong><small>{item.address}</small></span>
+              <span className="record-icon"><Building2 /></span><span className="record-text"><strong>{item.name}</strong><small>{item.address} · {item.jurisdiction}</small></span>
               <span className="record-photos"><Camera /> {item.photoCount + (item.formPhotoCount || 0)}</span><ChevronRight />
             </button></li>)}</ul> : <p className="empty-text">{projects.length ? "Ningún proyecto coincide con la búsqueda." : "Crea un proyecto para comenzar la inspección."}</p>}
         </section>
@@ -105,6 +111,11 @@ export function Workspace({ api }: { api: PrivateRequest }) {
           <form onSubmit={createProject}><fieldset disabled={creating}>
             <label>Nombre del proyecto<input name="name" required maxLength={150} /></label>
             <label>Dirección del edificio<input name="address" required maxLength={240} /></label>
+            <label>Condado<select aria-label="Condado" name="county" required value={county} onChange={event => setCounty(event.target.value)}>
+              <option value="">Selecciona el condado</option>{counties.map(c => <option key={c}>{c}</option>)}</select></label>
+            <label>Jurisdicción<select aria-label="Jurisdicción" name="jurisdictionId" key={county} required disabled={!county} defaultValue="">
+              <option value="">Selecciona la jurisdicción</option>{jurisdictions.filter(j => j.county === county && j.active && j.templateName).map(j => <option value={j.documentId} key={j.documentId}>{j.name}</option>)}</select></label>
+            {county && !jurisdictions.some(j => j.county === county && j.active && j.templateName) && <small>El condado aún no tiene jurisdicciones con plantilla activa.</small>}
             <label>Folio de la propiedad (opcional)<input name="folio" maxLength={50} /></label>
             <button className="primary" type="submit"><Plus />{creating ? "Creando…" : "Crear proyecto"}</button>
           </fieldset></form>

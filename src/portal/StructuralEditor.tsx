@@ -5,7 +5,7 @@ import { PhotoEvidence, fromSaved, type EvidencePhoto } from "./PhotoEvidence";
 import { RoofEditor } from "./RoofEditor";
 import "./structural.css";
 
-interface Field { key: string; ref: string; label: string; type: "text" | "check" | "select" | "radio"; multiline?: boolean; limit?: number; options?: string[] }
+interface Field { key: string; ref: string; label: string; readOnly?: boolean; type: "text" | "check" | "select" | "radio"; multiline?: boolean; limit?: number; options?: string[] }
 interface Page { page: number; title: string; groups: { title: string; fields: Field[] }[] }
 type Answers = Record<string, string | boolean>;
 type Props = { project: Project; api: PrivateRequest; catalog: RoofOption[]; onBack: () => void; onSave: (p: Project) => void; onDirtyChange: (dirty: boolean) => void };
@@ -24,7 +24,7 @@ function Control({ field, value, update }: { field: Field; value?: string | bool
   return <label className={'struct-control' + (field.multiline ? ' wide' : '')}><span>{field.label}</span>
     {field.options ? <select value={text} onChange={e => update(e.target.value)}><option value="">Sin seleccionar</option>{field.options.map(option => <option value={option} key={option}>{optionsEs[option] || option}</option>)}</select>
     : field.multiline ? <textarea rows={3} maxLength={field.limit} value={text} onChange={e => update(e.target.value)} />
-    : <input type="text" maxLength={field.limit} value={text} onChange={e => update(e.target.value)} />}
+    : <input type="text" readOnly={field.readOnly} maxLength={field.limit} value={text} onChange={e => update(e.target.value)} />}
   </label>;
 }
 
@@ -135,13 +135,13 @@ function FormPages({ project, api, onBack, onSave, onDirtyChange, pageNumber, se
   const back = () => { if (!dirty || window.confirm("¿Salir y descartar los cambios sin guardar?")) onBack(); };
   return <>
     <nav className="desk-breadcrumb" aria-label="Ruta del expediente"><button onClick={back} disabled={busy}><FolderOpen /> Proyectos</button><ChevronRight /><span>Formulario estructural</span></nav>
-    <header className="project-heading"><div><h1>{project.name}</h1><p><MapPin />{project.address}</p></div>
+    <header className="project-heading"><div><h1>{project.name}</h1><p><MapPin />{project.address} · {project.jurisdiction}</p></div>
       <div className="header-actions"><button className="secondary" disabled={busy || !page} onClick={download}><Download /> Borrador PDF</button>
         <button className="primary" disabled={busy || !dirty} onClick={save}><Save />{busy ? "Procesando…" : "Guardar cambios"}</button></div></header>
     {error && <p role="alert" className="error">{error} {!pages.length && <button className="text-action" onClick={() => setLoadRetry(n => n + 1)}>Reintentar</button>}</p>}
     {notice && <p role="status" className="notice">{notice}</p>}
     {!page ? !error && <p role="status">Cargando formulario…</p> : <div className="struct-layout">
-      <aside className="struct-index"><div className="struct-index-head"><BookOpen /><strong>Formulario estructural</strong><small>Ciudad de Hialeah · {pages.length} páginas</small></div>
+      <aside className="struct-index"><div className="struct-index-head"><BookOpen /><strong>Formulario estructural</strong><small>{project.jurisdiction} · {pages.length} páginas</small></div>
         <nav aria-label="Páginas del formulario">{pages.map(p => <button key={p.page} disabled={busy} onClick={() => go(p.page)} aria-current={p.page === pageNumber ? 'page' : undefined}>
           <span className="page-no">{String(p.page).padStart(2, '0')}</span><span>{p.title}</span></button>)}</nav>
         <label className="struct-picker">Ir a la página<select value={pageNumber} disabled={busy} onChange={e => go(Number(e.target.value))}>{pages.map(p => <option key={p.page} value={p.page}>{p.page}. {p.title}</option>)}</select></label>
@@ -150,7 +150,7 @@ function FormPages({ project, api, onBack, onSave, onDirtyChange, pageNumber, se
         <section className="desk-card struct-page" aria-labelledby="page-title"><header><div><small>Página {pageNumber} de {pages.length}</small><h2 id="page-title">{page.title}</h2></div><FileText /></header>
         {page.groups.map(group => <fieldset disabled={busy} key={group.title}><legend>{group.title}</legend><div className="struct-inputs">{group.fields.map(f => <Control key={f.key} field={f} value={answers[f.key]} update={v => edit(f, v)} />)}</div></fieldset>)}
         {pageNumber === 1 && <p className="struct-footnote">Firma y sello profesional · El profesional responsable los incorpora al documento revisado.</p>}
-        {pageNumber === 8 && <button type="button" className="secondary" disabled={busy} onClick={async () => { if (await save()) openRoof(); }}><Camera /> Abrir catálogo y fotografías de cubierta 7a6</button>}
+        {pageFields.some(f => f.key === "Describe roofing membranecovering") && <button type="button" className="secondary" disabled={busy} onClick={async () => { if (await save()) openRoof(); }}><Camera /> Abrir catálogo y fotografías de cubierta 7a6</button>}
         <footer className="struct-progress"><Check />{pageFields.filter(answered).length} de {pageFields.length} campos con datos</footer></section>
         <PhotoEvidence photos={photos} disabled={busy} loading={photoLoading} loadError={photoError} retry={() => setPhotoRetry(n => n + 1)}
           fields={pageFields} onChange={next => { setPhotos(next); setChangedPhotos(true); setNotice(""); }} />

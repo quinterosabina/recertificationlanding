@@ -17,7 +17,22 @@ export interface SavedPhoto {
   field?: string;
 }
 
+export const counties = ["Miami-Dade", "Broward"] as const;
+export interface Jurisdiction {
+  documentId: string;
+  updatedAt: string;
+  name: string;
+  county: string;
+  mailTo: string | null;
+  mailAddress: string | null;
+  templateName: string | null;
+  active: boolean;
+}
 export interface Project {
+  jurisdiction: string;
+  county: string;
+  mailTo: string | null;
+  mailAddress: string | null;
   updatedAt: string;
   documentId: string;
   name: string;

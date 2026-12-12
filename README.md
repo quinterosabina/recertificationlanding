@@ -10,10 +10,10 @@ Para conectarlo:
 
 1. Copia `.env.example` a `.env.local` y define `VITE_STRAPI_URL` con el origen del proyecto Strapi del portal (por ejemplo, `http://localhost:1337`). Esta variable es pública y solo contiene una URL.
 2. Autoriza el origen de la landing en CORS de Strapi. Configura en Strapi el proveedor de correo y la URL de recuperación con la dirección completa del portal, por ejemplo `http://localhost:5173/portal` en desarrollo. El enlace del correo añade `?code=...`.
-3. Crea la primera cuenta administrativa en el proyecto Strapi con `npm run portal:admin -- correo@empresa.com`. Desde «Administrar equipo y catálogo» en el portal puedes dar acceso a los inspectores. El portal ofrece acceso, recuperación de contraseña y cierre de sesión. Guarda el JWT en la sesión de la pestaña.
+3. Crea la primera cuenta administrativa en el proyecto Strapi con `npm run portal:admin -- correo@empresa.com`. Desde «Administración → Equipo y catálogo» en el portal puedes dar acceso a los inspectores. El portal ofrece acceso, recuperación de contraseña y cierre de sesión. Guarda el JWT en la sesión de la pestaña.
 4. Ejecuta `npm run dev` y abre `/portal`. Para compilar hacia otro backend, configura su `VITE_STRAPI_URL` antes de ejecutar `npm run build`.
 
-El expediente de Hialeah recoge las 16 páginas del informe estructural. Admite observaciones por campo, selección de condiciones, evidencia con leyendas y exportación del borrador completo. Los inspectores ven sus expedientes y la administración puede revisar los del equipo desde la misma entrada.
+En «Administración → Jurisdicciones» se configuran el condado, el destinatario y el PDF estructural de cada jurisdicción. Al crear un proyecto, el inspector elige su condado y jurisdicción. El expediente conserva el membrete y los campos de esa versión. Admite observaciones por campo, selección de condiciones, evidencia con leyendas y exportación del borrador completo. Los inspectores ven sus expedientes y la administración puede revisar los del equipo desde la misma entrada.
 
 ## 🏢 About
 

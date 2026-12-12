@@ -1,9 +1,11 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { ArrowLeft, BookOpen, Users } from "lucide-react";
-import { errorMessage, type PrivateRequest, type RoofOption } from "./api";
+import { Jurisdictions } from "./Jurisdictions";
+import { errorMessage, type Jurisdiction, type PrivateRequest, type RoofOption } from "./api";
 
 interface Employee { documentId: string; email: string; blocked: boolean }
-export function Management({ api, catalog, onCatalog, onBack }: { api: PrivateRequest; catalog: RoofOption[]; onCatalog: (next: RoofOption[]) => void; onBack: () => void }) {
+export function Management({ api, catalog, onCatalog, jurisdictions, onJurisdictions, onBack }: { jurisdictions: Jurisdiction[]; onJurisdictions: (next: Jurisdiction[]) => void; api: PrivateRequest; catalog: RoofOption[]; onCatalog: (next: RoofOption[]) => void; onBack: () => void }) {
+  const [section, setSection] = useState<"places" | "team">("places");
   const [team, setTeam] = useState<Employee[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -50,6 +52,9 @@ export function Management({ api, catalog, onCatalog, onBack }: { api: PrivateRe
   return <>
     <nav className="desk-breadcrumb"><button onClick={onBack} disabled={busy}><ArrowLeft /> Proyectos</button></nav>
     <header className="project-heading"><h1>Administración</h1></header>
+    <nav className="management-nav" aria-label="Secciones de administración"><button className="secondary" aria-pressed={section === "places"} onClick={() => setSection("places")} disabled={busy}>Jurisdicciones</button>
+      <button className="secondary" aria-pressed={section === "team"} onClick={() => setSection("team")} disabled={busy}>Equipo y catálogo</button></nav>
+    {section === "places" ? <Jurisdictions api={api} items={jurisdictions} onChange={onJurisdictions} /> : <>
     {error && <p role="alert" className="error">{error} <button className="text-action" onClick={() => { setError(""); setRetry(n => n + 1); }}>Actualizar equipo</button></p>}
     {notice && <p role="status" className="notice">{notice}</p>}
     <div className="management-grid">
@@ -69,6 +74,6 @@ export function Management({ api, catalog, onCatalog, onBack }: { api: PrivateRe
           <label>Observación en inglés<textarea required name="phrase" defaultValue={option?.phrase} rows={4} maxLength={1600} /></label>
           <button className="primary">Guardar frase</button></fieldset></form>
       </section>
-    </div>
+    </div></>}
   </>;
 }

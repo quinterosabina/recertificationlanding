@@ -118,7 +118,7 @@ export function RoofEditor({ project, catalog, api, onSave, onBack, onDirtyChang
   }
   return <>
     <nav className="desk-breadcrumb" aria-label="Ruta del expediente"><button onClick={back} disabled={!!busy}><FolderOpen /> {backToForm ? "Formulario estructural" : "Proyectos"}</button><ChevronRight /><span>Expediente</span></nav>
-    <header className="project-heading"><div><h1>{project.name}</h1><p><MapPin />{project.address}<span className="separator">/</span> Hialeah</p></div>
+    <header className="project-heading"><div><h1>{project.name}</h1><p><MapPin />{project.address}<span className="separator">/</span>{project.jurisdiction}</p></div>
       <div className="header-actions"><span className={'save-state' + (dirty ? ' pending' : '')}>{dirty ? <Circle /> : <CheckCircle2 />}{dirty ? "Sin guardar" : "Guardado"}</span>
         <button form="roof-form" type="submit" className="primary" disabled={!dirty || !valid || !canEdit}><Save />{busy === "save" ? "Guardando…" : "Guardar sección"}</button></div>
     </header>
@@ -152,12 +152,12 @@ export function RoofEditor({ project, catalog, api, onSave, onBack, onDirtyChang
       </form>
       <aside className="report-column" aria-label="Informe de la inspección">
         <section className="reference-card">
-          <div className="reference-top"><span>Sección 7a6</span><span>Hialeah</span></div>
+          <div className="reference-top"><span>Sección 7a6</span><span>{project.jurisdiction}</span></div>
           <div className="model-frame"><img src={model} alt="Esquema de referencia de un edificio con cubierta plana" /></div>
           <div className="reference-caption"><div><small>Formulario estructural</small><h2>Cubierta del edificio</h2></div><Layers3 /></div>
         </section>
         <section className="desk-card report-card"><div className="desk-card-heading"><span className="section-icon"><FileText /></span><h2>Borrador del informe</h2></div>
-          <dl><div><dt>Jurisdicción</dt><dd>Hialeah · Miami-Dade</dd></div>{project.folio && <div><dt>Folio</dt><dd>{project.folio}</dd></div>}
+          <dl><div><dt>Jurisdicción</dt><dd>{project.jurisdiction} · {project.county}</dd></div>{project.folio && <div><dt>Folio</dt><dd>{project.folio}</dd></div>}
             <div><dt>Fotografías</dt><dd><Camera /> {count}</dd></div></dl>
           <button type="button" className="secondary report-preview" disabled={!canExport} onClick={() => exportPdf(true)}><Eye /> Vista previa del PDF</button>
           <button type="button" className="text-action report-download" disabled={!canExport} onClick={() => exportPdf(false)}><Download /> Descargar borrador PDF</button>

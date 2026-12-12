@@ -45,3 +45,16 @@
   .struct-layout .photo-list li { grid-template-columns:minmax(45px,65px) minmax(0,1fr); }
   .struct-layout .photo-actions { grid-column:2; }
 }
+.management-nav { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 20px; }
+.management-nav button[aria-pressed=true] { background:var(--desk-blue); color:white; border-color:var(--desk-blue); }
+.jurisdiction-layout { display:grid; grid-template-columns:minmax(220px,.55fr) minmax(0,1fr); gap:24px; align-items:start; }
+.jurisdiction-list { margin-top:22px; }
+.jurisdiction-list h3 { font-size:14px; margin:0 0 6px; color:#4c6375; }
+.jurisdiction-list button { width:100%; text-align:left; display:flex; justify-content:space-between; align-items:center; border:0; background:transparent; color:#263f56; padding:10px; border-radius:6px; }
+.jurisdiction-list button[aria-pressed=true] { background:#eaf2f9; }
+.jurisdiction-list button span { display:grid; gap:2px; }
+.jurisdiction-list small { color:#536779; }
+.jurisdiction-layout label { font-size:14px; }
+.current-template { display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:14px; }
+.current-template button { margin-left:auto; }
+@media (max-width:720px){.jurisdiction-layout { grid-template-columns:minmax(0,1fr); }}
