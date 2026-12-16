@@ -22,7 +22,6 @@ function PasswordInput({ name, label, isNew = false }: { name: string; label: st
 
 const copy = {
   login: { title: "Acceso del equipo", description: "Ingresa con tu cuenta de USDC para consultar tus expedientes de inspección.", action: "Entrar" },
-  forgot: { title: "Recuperar contraseña", description: "Escribe el correo de tu cuenta para recibir un enlace de recuperación.", action: "Enviar enlace" },
   reset: { title: "Establecer contraseña", description: "Elige una contraseña nueva y confírmala para volver a tus expedientes.", action: "Guardar contraseña" },
 };
 
@@ -31,7 +30,7 @@ export function AuthForm({ code, initialMessage, onLogin }: {
   initialMessage: string;
   onLogin: (token: string) => void;
 }) {
-  const [mode, setMode] = useState<"login" | "forgot" | "reset">(code ? "reset" : "login");
+  const [mode, setMode] = useState<"login" | "reset">(code ? "reset" : "login");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState(initialMessage);
@@ -43,13 +42,11 @@ export function AuthForm({ code, initialMessage, onLogin }: {
   }, [mode]);
   const passwordLabel = mode === "reset" ? "Nueva contraseña" : "Contraseña";
 
-  function goTo(next: "login" | "forgot", message = "") {
-    if (mode === "reset") {
-      const url = new URL(window.location.href);
-      url.searchParams.delete("code");
-      window.history.replaceState(null, "", url.pathname + url.search);
-    }
-    setMode(next);
+  function returnToLogin(message = "") {
+    const url = new URL(window.location.href);
+    url.searchParams.delete("code");
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    setMode("login");
     setError("");
     setNotice(message);
   }
@@ -69,19 +66,16 @@ export function AuthForm({ code, initialMessage, onLogin }: {
         const { jwt } = await response.json();
         if (typeof jwt !== "string" || !jwt) throw new Error("El servidor no devolvió una sesión válida.");
         onLogin(jwt);
-      } else if (mode === "forgot") {
-        await request("/auth/forgot-password", { method: "POST", body: JSON.stringify({ email }) });
-        goTo("login", "Si el correo pertenece a una cuenta del equipo, recibirás un enlace de recuperación.");
       } else {
         const passwordConfirmation = String(values.get("confirmation") ?? "");
         if (password !== passwordConfirmation) throw new Error("Las contraseñas deben coincidir.");
         await request("/auth/reset-password", { method: "POST", body: JSON.stringify({ code, password, passwordConfirmation }) });
-        goTo("login", "Contraseña guardada. Ya puedes iniciar sesión.");
+        returnToLogin("Contraseña guardada. Ya puedes iniciar sesión.");
       }
     } catch (cause) {
       const invalid = cause instanceof ApiError && (cause.status === 400 || cause.status === 401);
       if (invalid && mode === "login") setError("Comprueba tu correo y contraseña o solicita acceso al administrador.");
-      else if (invalid && mode === "reset") setError("Comprueba la contraseña. Si el enlace caducó, solicita otro desde «Recuperar contraseña».");
+      else if (invalid && mode === "reset") setError("Comprueba la contraseña. Si el enlace caducó, contacta con administración.");
       else setError(errorMessage(cause));
     } finally {
       setBusy(false);
@@ -103,7 +97,7 @@ export function AuthForm({ code, initialMessage, onLogin }: {
         {notice && <p role="status" className="access-feedback"><CheckCircle2 aria-hidden="true" />{notice}</p>}
         <form key={mode} onSubmit={submit}>
           <fieldset disabled={busy || !hasApi}>
-            {mode !== "reset" && <div className="access-field">
+            {mode === "login" && <div className="access-field">
               <label htmlFor="access-email">Correo del equipo</label>
               <span className="access-input">
                 <Mail aria-hidden="true" />
@@ -111,13 +105,10 @@ export function AuthForm({ code, initialMessage, onLogin }: {
                   autoCapitalize="none" spellCheck={false} placeholder="nombre@empresa.com" required />
               </span>
             </div>}
-            {mode !== "forgot" && <div className="access-field">
-              <div className="access-label-row">
-                <label htmlFor="access-password">{passwordLabel}</label>
-                {mode === "login" && <button className="access-inline-link" type="button" onClick={() => goTo("forgot")}>Recuperar contraseña</button>}
-              </div>
+            <div className="access-field">
+              <label htmlFor="access-password">{passwordLabel}</label>
               <PasswordInput name="password" label={passwordLabel} isNew={mode === "reset"} />
-            </div>}
+            </div>
             {mode === "reset" && <div className="access-field">
               <label htmlFor="access-confirmation">Confirmar nueva contraseña</label>
               <PasswordInput name="confirmation" label="confirmación de contraseña" isNew />
@@ -128,7 +119,7 @@ export function AuthForm({ code, initialMessage, onLogin }: {
             </button>
           </fieldset>
         </form>
-        {mode !== "login" && <button type="button" className="access-back" disabled={busy} onClick={() => goTo("login")}>
+        {mode === "reset" && <button type="button" className="access-back" disabled={busy} onClick={() => returnToLogin()}>
           <ArrowLeft aria-hidden="true" /> Volver al acceso
         </button>}
       </section>

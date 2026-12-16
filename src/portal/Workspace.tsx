@@ -121,8 +121,7 @@ export function Workspace({ api, onLogout }: { api: PrivateRequest; onLogout: ()
   }
 
   const links = [
-    { hash: "#proyectos", title: "Expedientes", icon: FolderOpen, active: !management && !creating },
-    { hash: "#nuevo", title: "Nuevo expediente", icon: Plus, active: creating },
+    { hash: "#proyectos", title: "Expedientes", icon: FolderOpen, active: !management },
     ...(session?.manager ? [{ hash: "#administracion", title: "Administración", icon: Settings2, active: management }] : []),
   ];
 

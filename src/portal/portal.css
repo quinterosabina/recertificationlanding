@@ -25,7 +25,7 @@ input, select, textarea { font: inherit; padding: 10px 12px; border: 1px solid #
 .workspace { margin: 0 auto; color: var(--desk-ink); -webkit-font-smoothing: antialiased; }
 .workspace svg { width: 17px; height: 17px; flex-shrink: 0; stroke-width: 1.7; }
 .desk-breadcrumb { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--desk-muted); margin-bottom: 16px; }
-.desk-breadcrumb button { padding: 0; font-size: inherit; color: inherit; }
+.desk-breadcrumb button { min-width: 0; padding: 0; font-size: inherit; color: inherit; text-align: left; overflow-wrap: anywhere; }
 .desk-breadcrumb > svg { width: 13px; height: 13px; }
 .project-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 25px; }
 .project-heading h1 { margin: 0; font-size: clamp(32px, 3.5vw, 48px); letter-spacing: -.055em; line-height: 1.08; }

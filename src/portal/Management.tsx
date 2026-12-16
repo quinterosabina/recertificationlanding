@@ -36,7 +36,7 @@ export function Management({ api, catalog, onCatalog, jurisdictions, onJurisdict
 
 function Team({ api, onDirtyChange }: { api: PrivateRequest; onDirtyChange: EditTracking }) {
   const [team, setTeam] = useState<Employee[]>([]);
-  const [adding, setAdding] = useState(false);
+  const [editor, setEditor] = useState<"new" | Employee | null>(null);
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -58,15 +58,36 @@ function Team({ api, onDirtyChange }: { api: PrivateRequest; onDirtyChange: Edit
 
   function track(next: boolean) { dirty.current = next; onDirtyChange(next); }
 
-  async function add(event: FormEvent<HTMLFormElement>) {
+  function openEditor(next: "new" | Employee | null) {
+    setEditor(next);
+    setError("");
+    setNotice("");
+  }
+
+  async function saveAccount(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const values = Object.fromEntries(new FormData(event.currentTarget));
+    if (busy || !editor) return;
+
+    const values = new FormData(event.currentTarget);
+    const password = String(values.get("password") ?? "");
+    if (editor !== "new" && password !== values.get("confirmation")) {
+      setError("Las contraseñas deben coincidir.");
+      return;
+    }
+
     setBusy(true); setError("");
     try {
-      const response = await api("/portal/team", { method: "POST", body: JSON.stringify(values) });
-      const { data }: Collection<Employee> = await response.json();
-      setTeam(list => [...list, data].sort((a, b) => a.email.localeCompare(b.email)));
-      track(false); setAdding(false); setNotice("Cuenta de inspector creada.");
+      if (editor === "new") {
+        const response = await api("/portal/team", { method: "POST", body: JSON.stringify({ email: values.get("email"), password }) });
+        const { data }: Collection<Employee> = await response.json();
+        setTeam(list => [...list, data].sort((a, b) => a.email.localeCompare(b.email)));
+        setNotice("Cuenta de inspector creada.");
+      } else {
+        await api("/portal/team/" + encodeURIComponent(editor.documentId) + "/password", { method: "PUT", body: JSON.stringify({ password }) });
+        setNotice("Contraseña actualizada.");
+      }
+      track(false);
+      setEditor(null);
     } catch (cause) { setError(errorMessage(cause)); }
     finally { setBusy(false); }
   }
@@ -81,33 +102,39 @@ function Team({ api, onDirtyChange }: { api: PrivateRequest; onDirtyChange: Edit
     finally { setBusy(false); }
   }
 
-  if (adding) return <form className="workspace-panel workspace-form" onSubmit={add} onChange={() => track(true)}>
-    <h2>Nuevo inspector</h2>
-    <fieldset disabled={busy}>
-      <label>Correo del inspector<input required type="email" name="email" maxLength={200} autoComplete="off" /></label>
-      <label>Contraseña inicial<input required type="password" name="password" minLength={12} maxLength={72} autoComplete="new-password" placeholder="Mínimo 12 caracteres" /></label>
-    </fieldset>
-    {error && <p role="alert" className="error">{error}</p>}
-    <footer className="workspace-form-actions">
-      <button className="secondary" type="button" disabled={busy} onClick={() => {
-        if (dirty.current && !window.confirm("¿Descartar los cambios sin guardar?")) return;
-        track(false); setAdding(false); setError("");
-      }}><ArrowLeft />Equipo</button>
-      <button className="primary" disabled={busy}>{busy ? "Creando…" : "Crear cuenta"}</button>
-    </footer>
-  </form>;
+  if (editor) {
+    const adding = editor === "new";
+    return <form className="workspace-panel workspace-form" onSubmit={saveAccount} onChange={() => track(true)}>
+      <h2>{adding ? "Nuevo inspector" : "Cambiar contraseña"}</h2>
+      {!adding && <p className="account-email">{editor.email}</p>}
+      <fieldset disabled={busy}>
+        {adding && <label>Correo del inspector<input required type="email" name="email" maxLength={200} autoComplete="off" /></label>}
+        <label>{adding ? "Contraseña inicial" : "Nueva contraseña"}<input required type="password" name="password" minLength={12} maxLength={72} autoComplete="new-password" placeholder="Mínimo 12 caracteres" /></label>
+        {!adding && <label>Confirmar nueva contraseña<input required type="password" name="confirmation" minLength={12} maxLength={72} autoComplete="new-password" /></label>}
+      </fieldset>
+      {error && <p role="alert" className="error">{error}</p>}
+      <footer className="workspace-form-actions">
+        <button className="secondary" type="button" disabled={busy} onClick={() => {
+          if (dirty.current && !window.confirm("¿Descartar los cambios sin guardar?")) return;
+          track(false); openEditor(null);
+        }}><ArrowLeft />Equipo</button>
+        <button className="primary" disabled={busy}>{busy ? "Guardando…" : adding ? "Crear cuenta" : "Guardar contraseña"}</button>
+      </footer>
+    </form>;
+  }
 
   return <section className="workspace-panel" aria-labelledby="team-heading">
-    <div className="section-toolbar"><h2 id="team-heading">Equipo de inspección</h2><button className="primary" disabled={loading || busy || Boolean(loadError)} onClick={() => {
-      setAdding(true); setError(""); setNotice("");
-    }}><Plus /> Nuevo inspector</button></div>
+    <div className="section-toolbar"><h2 id="team-heading">Equipo de inspección</h2><button className="primary" disabled={loading || busy || Boolean(loadError)} onClick={() => openEditor("new")}><Plus /> Nuevo inspector</button></div>
     {loadError && <p className="section-feedback error" role="alert">{loadError} <button className="text-action" onClick={() => setRetry(n => n + 1)}>Reintentar</button></p>}
     {error && <p className="section-feedback error" role="alert">{error}</p>}
     {notice && <p className="section-feedback notice" role="status">{notice}</p>}
     {loading ? <p className="section-feedback" role="status">Cargando equipo…</p> : !loadError && (
       team.length ? <ul className="workspace-entries">{team.map(person => <li key={person.documentId}>
         <span className="record-icon"><Users /></span><span className="entry-name"><strong>{person.email}</strong><small>{person.blocked ? "Acceso suspendido" : "Acceso activo"}</small></span>
-        <button className="secondary" disabled={busy} onClick={() => toggle(person)}>{person.blocked ? "Reactivar" : "Suspender"}</button>
+        <div className="team-actions">
+          <button className="secondary" disabled={busy} onClick={() => openEditor(person)}>Cambiar contraseña</button>
+          <button className="secondary" disabled={busy} onClick={() => toggle(person)}>{person.blocked ? "Reactivar" : "Suspender"}</button>
+        </div>
       </li>)}</ul> : <div className="workspace-empty"><Users /><h2>Aún no hay inspectores</h2></div>
     )}
   </section>;

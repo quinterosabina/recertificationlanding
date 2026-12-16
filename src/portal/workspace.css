@@ -124,6 +124,7 @@
   margin: 8px 0 0;
   color: #536779;
   font-size: 14px;
+  overflow-wrap: anywhere;
 }
 .workspace-panel {
   min-width: 0;
@@ -250,6 +251,8 @@
 .section-feedback { margin: 12px 20px; }
 .workspace-entries > li { display: flex; align-items: center; gap: 12px; min-height: 63px; padding: 11px 20px; }
 .workspace-entries .entry-name { flex: 1; }
+.account-email { margin: 0 0 16px; overflow-wrap: anywhere; }
+.team-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .workspace-entries > li:has(.entry-link) { padding: 0; }
 .entry-link {
   display: flex;
@@ -277,8 +280,8 @@
   .rail-brand strong { font-size: 21px; }
   .rail-account { grid-column: 2; grid-row: 1; border: 0; margin: 0; padding: 0; }
   .rail-account span { display: none; }
-  .rail-nav { grid-column: 1 / -1; display: flex; gap: 5px; padding-top: 5px; }
-  .rail-nav a { gap: 7px; padding: 8px; min-height: 39px; font-size: 12px; }
+  .rail-nav { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 5px; padding-top: 5px; }
+  .rail-nav a { gap: 7px; padding: 8px; min-height: 44px; font-size: 12px; }
   .rail-nav a[aria-current]::before { inset: auto 9px 0; width: auto; height: 2px; border-radius: 3px 3px 0 0; }
   .rail-nav a svg, .rail-logout svg { width: 15px; height: 15px; }
   .workspace.workspace-content { padding: 23px 16px 38px; }
@@ -298,4 +301,6 @@
   .overview-grid, .workspace-fields { grid-template-columns: minmax(0, 1fr); }
   .workspace-entries > li { flex-wrap: wrap; }
   .workspace-entries > li > button.secondary { margin-left: auto; }
+  .team-actions { flex-basis: 100%; }
+  .team-actions > button { flex: 1 1 auto; }
 }

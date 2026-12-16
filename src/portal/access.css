@@ -48,7 +48,6 @@
 .access-form fieldset { gap: 22px; }
 .access-field { display: grid; gap: 8px; }
 .access-field label { display: block; font-size: 14px; font-weight: 650; }
-.access-label-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; }
 .access-input {
   display: flex;
   align-items: center;
@@ -73,11 +72,11 @@
 }
 .access-reveal:hover { color: var(--blue); background: #f0f4f7; }
 .access-reveal svg, .access-submit svg { width: 19px; height: 19px; stroke-width: 1.7; }
-.access-inline-link, .access-back, .access-exit {
+.access-back, .access-exit {
   border: 0; padding: 0; background: transparent; color: var(--blue);
   font-size: 13px; font-weight: 600; text-decoration: none;
 }
-.access-inline-link:hover, .access-back:hover, .access-exit:hover {
+.access-back:hover, .access-exit:hover {
   text-decoration: underline; text-underline-offset: 3px;
 }
 .access-submit {
