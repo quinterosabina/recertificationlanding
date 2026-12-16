@@ -1,5 +1,4 @@
 import { useCallback, useState } from "react";
-import { LogOut } from "lucide-react";
 import { createRoot } from "react-dom/client";
 import { ApiError, hasApi, request, type PrivateRequest } from "./api";
 import { AuthForm } from "./AuthForm";
@@ -52,20 +51,7 @@ function Portal() {
     );
   }
 
-  return (
-    <>
-      <header className="topbar">
-        <div className="topbar-inner">
-          <a href="/" className="brand" aria-label="USDC Consulting, volver al sitio público"><img src="/logo.png" alt="" /><span><strong>USDC</strong><small>Consulting</small></span></a>
-          <span className="desk-title">Portal de inspecciones</span>
-          <button type="button" className="desk-logout" onClick={() => logout()}><LogOut size={16} aria-hidden="true" /> Cerrar sesión</button>
-        </div>
-      </header>
-      <main className="workspace">
-        <Workspace api={privateRequest} />
-      </main>
-    </>
-  );
+  return <Workspace api={privateRequest} onLogout={logout} />;
 }
 
 createRoot(document.getElementById("root")!).render(<Portal />);

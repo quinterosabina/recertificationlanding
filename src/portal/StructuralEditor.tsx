@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, Camera, Check, ChevronRight, Download, FileText, FolderOpen, MapPin, Save } from "lucide-react";
-import { errorMessage, type PrivateRequest, type Project, type RoofOption } from "./api";
+import { downloadReport, errorMessage, saveReport, type PrivateRequest, type Project, type RoofOption } from "./api";
 import { PhotoEvidence, fromSaved, type EvidencePhoto } from "./PhotoEvidence";
 import { RoofEditor } from "./RoofEditor";
 import "./structural.css";
@@ -130,19 +130,17 @@ function FormPages({ project, api, onBack, onSave, onDirtyChange, pageNumber, se
     if (!(await save()) || running.current) return;
     running.current = true; setBusy(true); setError("");
     try {
-      const response = await api('/portal/projects/' + project.documentId + '/draft');
-      if (!response.headers.get("content-type")?.includes("application/pdf")) throw new Error("El servidor no devolvió el informe en PDF.");
-      const url = URL.createObjectURL(await response.blob());
-      const link = document.createElement('a'); link.href = url; link.download = project.name + ' - Estructural.pdf'; link.click();
-      window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+      const report = await saveReport(api, project);
+      setNotice("PDF guardado en Documentos.");
+      await downloadReport(api, project, report);
     } catch (e) { setError(errorMessage(e)); }
     finally { running.current = false; setBusy(false); }
   }
   const back = () => { if (!dirty || window.confirm("¿Salir y descartar los cambios sin guardar?")) onBack(); };
   return <>
-    <nav className="desk-breadcrumb" aria-label="Ruta del expediente"><button onClick={back} disabled={busy}><FolderOpen /> Proyectos</button><ChevronRight /><span>Formulario estructural</span></nav>
+    <nav className="desk-breadcrumb" aria-label="Ruta del expediente"><button onClick={back} disabled={busy}><FolderOpen /> Expediente</button><ChevronRight /><span>Formulario estructural</span></nav>
     <header className="project-heading"><div><h1>{project.name}</h1><p><MapPin />{project.address} · {project.jurisdiction}</p></div>
-      <div className="header-actions"><button className="secondary" disabled={busy || !page} onClick={download}><Download /> Borrador PDF</button>
+      <div className="header-actions"><button className="secondary" disabled={busy || !page} onClick={download}><Download /> Guardar y descargar PDF</button>
         <button className="primary" disabled={busy || !dirty} onClick={save}><Save />{busy ? "Procesando…" : "Guardar cambios"}</button></div></header>
     {error && <p role="alert" className="error">{error} {!pages.length && <button className="text-action" onClick={() => setLoadRetry(n => n + 1)}>Reintentar</button>}</p>}
     {notice && <p role="status" className="notice">{notice}</p>}
@@ -163,7 +161,7 @@ function FormPages({ project, api, onBack, onSave, onDirtyChange, pageNumber, se
           fields={pageFields} onChange={next => { setPhotos(next); setChangedPhotos(true); setNotice(""); }} />
         <div className="struct-pager"><button className="secondary" disabled={busy || pageNumber === 1} onClick={() => go(pageNumber - 1)}><ArrowLeft /> Anterior</button>
           {pageNumber < pages.length ? <button className="primary" disabled={busy} onClick={() => go(pageNumber + 1)}>{dirty ? "Guardar y continuar" : "Siguiente"}<ArrowRight /></button>
-          : <button className="primary" disabled={busy} onClick={download}><Download /> Descargar borrador</button>}</div>
+          : <button className="primary" disabled={busy} onClick={download}><Download /> Guardar y descargar PDF</button>}</div>
       </div></div>}
   </>;
 }

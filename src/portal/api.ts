@@ -50,6 +50,12 @@ export interface Collection<T> {
   data: T;
 }
 
+export interface SavedReport {
+  documentId: string;
+  createdAt: string;
+  projectRevision: string;
+}
+
 export class ApiError extends Error {
   constructor(readonly status: number, message: string) { super(message); }
 }
@@ -78,3 +84,30 @@ export function errorMessage(error: unknown) {
 }
 
 export type PrivateRequest = (path: string, init?: RequestInit) => Promise<Response>;
+
+export const reportsPath = (project: Project) => `/portal/projects/${encodeURIComponent(project.documentId)}/reports`;
+
+export async function saveReport(api: PrivateRequest, project: Project) {
+  const response = await api(reportsPath(project), { method: "POST" });
+  const { data }: Collection<SavedReport> = await response.json();
+  return data;
+}
+
+export async function reportPdf(api: PrivateRequest, project: Project, report: SavedReport) {
+  const response = await api(reportsPath(project) + "/" + encodeURIComponent(report.documentId));
+  if (!response.headers.get("content-type")?.includes("application/pdf")) throw new Error("El servidor no devolvió un informe PDF.");
+  return response.blob();
+}
+
+export function reportFilename(project: Project, report: SavedReport) {
+  return `${project.name} - Estructural - ${report.createdAt.replace(/[:.]/g, "-")}.pdf`;
+}
+
+export async function downloadReport(api: PrivateRequest, project: Project, report: SavedReport) {
+  const url = URL.createObjectURL(await reportPdf(api, project, report));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = reportFilename(project, report);
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+}

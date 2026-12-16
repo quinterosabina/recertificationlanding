@@ -15,25 +15,19 @@
 .struct-page > header small { font-size:12px; font-weight:650; color:#50687b; }
 .workspace .struct-page h2 { margin-top:6px; font-size:clamp(22px, 2.3vw, 32px); }
 .struct-page fieldset { display:block; padding:0; margin:24px 0; }
-.struct-page fieldset legend,.management-grid legend { font-size:16px; font-weight:680; margin-bottom:14px; padding:0; letter-spacing:-.02em; }
+.struct-page fieldset legend { font-size:16px; font-weight:680; margin-bottom:14px; padding:0; letter-spacing:-.02em; }
 .struct-inputs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; align-items:end; }
-.struct-control, .struct-check, .management-grid label { font-size:13px; color:#2a455a; }
-.struct-control input,.struct-control select,.struct-control textarea,.management-grid input,.management-grid select,.management-grid textarea { font-size:15px; font-weight:400; background:white; border:1px solid #acbdc8; border-radius:6px; }
-.struct-control textarea,.management-grid textarea { resize:vertical; }
+.struct-control, .struct-check { font-size:13px; color:#2a455a; }
+.struct-control input,.struct-control select,.struct-control textarea { font-size:15px; font-weight:400; background:white; border:1px solid #acbdc8; border-radius:6px; }
+.struct-control textarea { resize:vertical; }
 .struct-control.wide, .struct-check { grid-column:1/-1; }
 .struct-check { display:flex; align-items:center; gap:9px; min-height:30px; }
 .struct-check input { width:17px; height:17px; accent-color:#1b527c; }
 .struct-footnote,.struct-progress { color:#526779; font-size:12px; }
 .struct-progress { margin-top:20px; padding-top:14px; border-top:1px solid var(--desk-line); display:flex; align-items:center; gap:6px; }
 .struct-pager { display:flex; justify-content:space-between; gap:10px; }
-.management-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; align-items:start; }
-.management-grid form { margin-top:24px; }
-.team-list { padding:0; list-style:none; }
-.team-list li { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 0; border-bottom:1px solid var(--desk-line); }
-.team-list li span { display:grid; font-size:14px; overflow-wrap:anywhere; }
-.team-list small { color:#566b7a; }
 @media (max-width:850px) {
-  .struct-layout,.management-grid { grid-template-columns:minmax(0,1fr); }
+  .struct-layout { grid-template-columns:minmax(0,1fr); }
   .struct-index nav { display:none; }
   .struct-index-head { padding:12px 16px; }
   .struct-picker { display:grid; padding:12px 16px; font-size:12px; }
@@ -45,16 +39,5 @@
   .struct-layout .photo-list li { grid-template-columns:minmax(45px,65px) minmax(0,1fr); }
   .struct-layout .photo-actions { grid-column:2; }
 }
-.management-nav { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 20px; }
-.management-nav button[aria-pressed=true] { background:var(--desk-blue); color:white; border-color:var(--desk-blue); }
-.jurisdiction-layout { display:grid; grid-template-columns:minmax(220px,.55fr) minmax(0,1fr); gap:24px; align-items:start; }
-.jurisdiction-list { margin-top:22px; }
-.jurisdiction-list h3 { font-size:14px; margin:0 0 6px; color:#4c6375; }
-.jurisdiction-list button { width:100%; text-align:left; display:flex; justify-content:space-between; align-items:center; border:0; background:transparent; color:#263f56; padding:10px; border-radius:6px; }
-.jurisdiction-list button[aria-pressed=true] { background:#eaf2f9; }
-.jurisdiction-list button span { display:grid; gap:2px; }
-.jurisdiction-list small { color:#536779; }
-.jurisdiction-layout label { font-size:14px; }
 .current-template { display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:14px; }
 .current-template button { margin-left:auto; }
-@media (max-width:720px){.jurisdiction-layout { grid-template-columns:minmax(0,1fr); }}

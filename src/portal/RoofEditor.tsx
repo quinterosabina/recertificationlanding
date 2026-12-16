@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowLeft, ArrowUpRight, Camera, Check, CheckCircle2, ChevronRight, Circle, Download, Eye, FileText, FolderOpen, Layers3, MapPin, PencilLine, RotateCcw, Save, X } from "lucide-react";
 import model from "../assets/inspection-building-preview.webp";
-import { errorMessage, type PrivateRequest, type Project, type RoofOption, type SavedPhoto } from "./api";
+import { downloadReport, errorMessage, reportFilename, reportPdf, saveReport, type PrivateRequest, type Project, type RoofOption, type SavedPhoto } from "./api";
 import { PhotoEvidence, fromSaved, type EvidencePhoto } from "./PhotoEvidence";
 
 const formConditions: Record<string, string> = { Good: "Buena", Fair: "Regular", Poor: "Mala", Significant: "Deterioro significativo" };
@@ -27,7 +27,7 @@ export function RoofEditor({ project, catalog, api, onSave, onBack, onDirtyChang
   const [busy, setBusy] = useState<"save" | "pdf" | null>(null);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
-  const [preview, setPreview] = useState("");
+  const [preview, setPreview] = useState<{ url: string; filename: string } | null>(null);
   const modal = useRef<HTMLDialogElement>(null);
   const path = '/portal/projects/' + encodeURIComponent(project.documentId);
   const materials = [...new Set([...catalog.map(row => row.material), ...(project.roofMaterial ? [project.roofMaterial] : [])])];
@@ -63,7 +63,7 @@ export function RoofEditor({ project, catalog, api, onSave, onBack, onDirtyChang
   useEffect(() => {
     if (!preview) return;
     modal.current?.showModal();
-    return () => URL.revokeObjectURL(preview);
+    return () => URL.revokeObjectURL(preview.url);
   }, [preview]);
 
   function select(nextMaterial: string, nextCondition: string) {
@@ -102,14 +102,10 @@ export function RoofEditor({ project, catalog, api, onSave, onBack, onDirtyChang
     if (!canExport) return;
     setBusy("pdf"); setError(""); setNotice("");
     try {
-      const response = await api(path + "/draft");
-      if (!response.headers.get("Content-Type")?.includes("application/pdf")) throw new Error("El servidor no devolvió un PDF válido.");
-      const url = URL.createObjectURL(await response.blob());
-      if (display) { setPreview(url); return; }
-      const link = document.createElement("a");
-      link.href = url; link.download = project.name + " - Estructural.pdf"; link.click();
-      window.setTimeout(() => URL.revokeObjectURL(url), 60000);
-      setNotice("Se descargó el borrador estructural.");
+      const report = await saveReport(api, project);
+      setNotice("PDF guardado en Documentos.");
+      if (display) setPreview({ url: URL.createObjectURL(await reportPdf(api, project, report)), filename: reportFilename(project, report) });
+      else await downloadReport(api, project, report);
     } catch (e) { setError(errorMessage(e)); }
     finally { setBusy(null); }
   }
@@ -159,17 +155,17 @@ export function RoofEditor({ project, catalog, api, onSave, onBack, onDirtyChang
         <section className="desk-card report-card"><div className="desk-card-heading"><span className="section-icon"><FileText /></span><h2>Borrador del informe</h2></div>
           <dl><div><dt>Jurisdicción</dt><dd>{project.jurisdiction} · {project.county}</dd></div>{project.folio && <div><dt>Folio</dt><dd>{project.folio}</dd></div>}
             <div><dt>Fotografías</dt><dd><Camera /> {count}</dd></div></dl>
-          <button type="button" className="secondary report-preview" disabled={!canExport} onClick={() => exportPdf(true)}><Eye /> Vista previa del PDF</button>
-          <button type="button" className="text-action report-download" disabled={!canExport} onClick={() => exportPdf(false)}><Download /> Descargar borrador PDF</button>
+          <button type="button" className="secondary report-preview" disabled={!canExport} onClick={() => exportPdf(true)}><Eye /> Guardar y ver PDF</button>
+          <button type="button" className="text-action report-download" disabled={!canExport} onClick={() => exportPdf(false)}><Download /> Guardar y descargar PDF</button>
           {dirty && <p className="report-hint">Guarda los cambios para actualizar el PDF.</p>}
         </section>
       </aside>
     </div>
     <button className="text-action bottom-back" onClick={back} disabled={!!busy}><ArrowLeft /> {backToForm ? "Volver al formulario" : "Volver a proyectos"}</button>
-    {preview && <dialog className="pdf-dialog" aria-labelledby="preview-heading" ref={modal} onClose={() => setPreview("")}>
+    {preview && <dialog className="pdf-dialog" aria-labelledby="preview-heading" ref={modal} onClose={() => setPreview(null)}>
       <header><h2 id="preview-heading">Borrador del informe</h2><button type="button" aria-label="Cerrar vista previa" className="icon-action" onClick={() => modal.current?.close()}><X /></button></header>
-      <object type="application/pdf" data={preview} aria-label="Borrador estructural en PDF"><a href={preview} target="_blank" rel="noreferrer">Abrir PDF <ArrowUpRight /></a></object>
-      <a href={preview} download={project.name + " - Estructural.pdf"} className="text-action"><Download /> Descargar PDF</a>
+      <object type="application/pdf" data={preview.url} aria-label="Borrador estructural en PDF"><a href={preview.url} target="_blank" rel="noreferrer">Abrir PDF <ArrowUpRight /></a></object>
+      <a href={preview.url} download={preview.filename} className="text-action"><Download /> Descargar PDF</a>
     </dialog>}
   </>;
 }
